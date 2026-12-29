@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWIN PRODUCTS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at top left, #283b69, #101426 55%, #080b16);
+    padding: 20px;
+}
+
+.calculator {
+    width: 370px;
+    padding: 25px;
+    border-radius: 28px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+    backdrop-filter: blur(20px);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.header h2 {
+    font-size: 21px;
+}
+
+.header span {
+    color: #8d9cbd;
+    font-size: 12px;
+}
+
+.display {
+    background: rgba(0,0,0,0.25);
+    padding: 22px 18px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+    text-align: right;
+    min-height: 115px;
+}
+
+.previous {
+    color: #8995b1;
+    font-size: 15px;
+    min-height: 22px;
+    overflow-wrap: anywhere;
+}
+
+.current {
+    color: white;
+    font-size: 38px;
+    font-weight: 600;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    height: 62px;
+    border: none;
+    border-radius: 17px;
+    background: rgba(255,255,255,0.09);
+    color: white;
+    font-size: 21px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-3px);
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+.operator {
+    color: #72b8ff;
+    background: rgba(59,130,246,0.15);
+}
+
+.clear {
+    color: #ff7777;
+    background: rgba(255,70,70,0.13);
+}
+
+.equal {
+    background: linear-gradient(135deg, #4776ff, #914bff);
+    color: white;
+    grid-row: span 2;
+    height: 136px;
+}
+
+.equal:hover {
+    background: linear-gradient(135deg, #628aff, #a56bff);
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.footer {
+    color: #76829e;
+    text-align: center;
+    margin-top: 20px;
+    font-size: 11px;
+}
+
+@media(max-width: 420px) {
+    .calculator {
+        width: 100%;
+        padding: 18px;
+    }
+
+    button {
+        height: 58px;
+    }
+
+    .equal {
+        height: 128px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="header">
+        <h2>TWIN PRODUCTS</h2>
+        <span>SMART • CALC</span>
+    </div>
+
+    <div class="display">
+        <div class="previous" id="previous"></div>
+        <div class="current" id="display">0</div>
+    </div>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearAll()">AC</button>
+        <button class="operator" onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="percent()">%</button>
+        <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="chooseOperator('*')">×</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="chooseOperator('-')">−</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="operator" onclick="chooseOperator('+')">+</button>
+
+        <button class="zero" onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <div class="footer">
+        Designed for smarter calculations ✦
+    </div>
+
+</div>
+
+<script>
+let current = '0';
+let previous = '';
+let operator = null;
+let shouldReset = false;
+
+const display = document.getElementById('display');
+const previousDisplay = document.getElementById('previous');
+
+function updateDisplay() {
+    display.textContent = current;
+    previousDisplay.textContent =
+        operator ? `${previous} ${operator}` : '';
+}
+
+function appendNumber(number) {
+    if (shouldReset) {
+        current = '0';
+        shouldReset = false;
+    }
+
+    if (number === '.' && current.includes('.')) return;
+
+    if (current === '0' && number !== '.') {
+        current = number;
+    } else {
+        if (current.length >= 15) return;
+        current += number;
+    }
+
+    updateDisplay();
+}
+
+function chooseOperator(op) {
+    if (operator && !shouldReset) calculate();
+
+    previous = current;
+    operator = op;
+    shouldReset = true;
+    updateDisplay();
+}
+
+function calculate() {
+    if (!operator || shouldReset) return;
+
+    const a = Number(previous);
+    const b = Number(current);
+    let result;
+
+    switch (operator) {
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
+        case '/':
+            if (b === 0) {
+                current = 'Cannot divide by zero';
+                operator = null;
+                updateDisplay();
+                shouldReset = true;
+                return;
+            }
+            result = a / b;
+            break;
+    }
+
+    previousDisplay.textContent = `${previous} ${operator} ${current} =`;
+    current = String(Number(result.toPrecision(12)));
+    operator = null;
+    shouldReset = true;
+    updateDisplay();
+}
+
+function clearAll() {
+    current = '0';
+    previous = '';
+    operator = null;
+    shouldReset = false;
+    updateDisplay();
+}
+
+function deleteLast() {
+    if (shouldReset) return;
+    current = current.length > 1 ? current.slice(0, -1) : '0';
+    updateDisplay();
+}
+
+function percent() {
+    current = String(Number(current) / 100);
+    updateDisplay();
+}
+
+document.addEventListener('keydown', (e) => {
+    if (/^[0-9.]$/.test(e.key)) appendNumber(e.key);
+    else if (['+', '-', '*', '/'].includes(e.key)) chooseOperator(e.key);
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Backspace') deleteLast();
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === '%') percent();
+});
+
+updateDisplay();
+</script>
+
+</body>
+</html>
